@@ -150,13 +150,15 @@ export const approveWork = asyncHandler(async (req, res) => {
   );
 
   if (!done) {
-    if (contract.status === "completed") { // double click / retry
-      const { transaction } = await finalizeCompletion(contract, feedback);
-      return res.json({ success: true, message: "Contract was already completed", data: { contract, transaction } });
+    // Read again: with a double click, the other request may have completed it after ours loaded it.
+    const current = await Contract.findById(contract._id);
+    if (current.status === "completed") { // double click / retry
+      const { transaction } = await finalizeCompletion(current, feedback);
+      return res.json({ success: true, message: "Contract was already completed", data: { contract: current, transaction } });
     }
-    throw contract.status === "active"
+    throw current.status === "active"
       ? new ApiError(409, "The freelancer has not submitted any work to approve yet")
-      : stateError(contract.status, "approve work");
+      : stateError(current.status, "approve work");
   }
 
   const { transaction } = await finalizeCompletion(done, feedback);
