@@ -18,7 +18,7 @@ export async function ensureConversation(firstUserId, secondUserId) {
     return await Conversation.findOneAndUpdate(
       { pairKey },
       { $setOnInsert: { pairKey, participants } },
-      { new: true, upsert: true, setDefaultsOnInsert: true }
+      { returnDocument: "after", upsert: true, setDefaultsOnInsert: true }
     );
   } catch (error) {
     // Another request may have inserted the same unique pairKey concurrently.

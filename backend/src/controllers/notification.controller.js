@@ -17,7 +17,7 @@ export const listNotifications = asyncHandler(async (req, res) => {
 
 export const markNotificationRead = asyncHandler(async (req, res) => {
   const item = await Notification.findOneAndUpdate(
-    { _id: req.params.id, user: req.user._id }, { $set: { isRead: true } }, { new: true }
+    { _id: req.params.id, user: req.user._id }, { $set: { isRead: true } }, { returnDocument: "after" }
   );
   if (!item) throw new ApiError(404, "Notification not found");
   res.json({ success: true, data: item });

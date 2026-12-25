@@ -44,7 +44,7 @@ export const createProposal = asyncHandler(async (req, res) => {
   const project = await Project.findOneAndUpdate(
     { _id: projectId, status: "open" },
     { $inc: { proposalsCount: 1 } },
-    { new: true }
+    { returnDocument: "after" }
   ).select("client title");
 
   if (!project) {
@@ -115,7 +115,7 @@ export const updateProposal = asyncHandler(async (req, res) => {
   // Guarded update: fails if the client accepted/rejected it a moment ago.
   const updated = await Proposal.findOneAndUpdate(
     { _id: proposal._id, freelancer: req.user._id, status: "pending" },
-    { $set: data }, { new: true, runValidators: true }
+    { $set: data }, { returnDocument: "after", runValidators: true }
   );
   if (!updated) throw new ApiError(409, "This proposal was just handled by the client and can no longer be edited");
 
@@ -131,7 +131,7 @@ export const withdrawProposal = asyncHandler(async (req, res) => {
   // isLive MUST be set explicitly: atomic updates skip the schema's pre-save hook.
   const withdrawn = await Proposal.findOneAndUpdate(
     { _id: proposal._id, freelancer: req.user._id, status: "pending" },
-    { status: "withdrawn", isLive: false }, { new: true }
+    { status: "withdrawn", isLive: false }, { returnDocument: "after" }
   );
   if (!withdrawn) {
     throw new ApiError(409, proposal.status === "accepted"
@@ -221,7 +221,7 @@ export const rejectProposal = asyncHandler(async (req, res) => {
 
   const rejected = await Proposal.findOneAndUpdate(
     { _id: proposal._id, status: "pending" },
-    { status: "rejected", isLive: false }, { new: true }
+    { status: "rejected", isLive: false }, { returnDocument: "after" }
   );
   if (!rejected) throw new ApiError(409, `This proposal is already ${proposal.status}`);
 
@@ -247,7 +247,7 @@ export const acceptProposal = asyncHandler(async (req, res) => {
 
   const claimedProject = await Project.findOneAndUpdate(
     { _id: project._id, client: req.user._id, status: "open" },
-    { status: "in_progress" }, { new: true }
+    { status: "in_progress" }, { returnDocument: "after" }
   );
   if (!claimedProject) {
     throw new ApiError(409, "This project is not open (it may already have a freelancer, or be closed)");
@@ -257,7 +257,7 @@ export const acceptProposal = asyncHandler(async (req, res) => {
     Project.updateOne({ _id: project._id, status: "in_progress" }, { status: "open" });
 
   const accepted = await Proposal.findOneAndUpdate(
-    { _id: proposal._id, status: "pending" }, { status: "accepted" }, { new: true }
+    { _id: proposal._id, status: "pending" }, { status: "accepted" }, { returnDocument: "after" }
   );
   if (!accepted) {
     await reopenProject();

@@ -103,7 +103,7 @@ export const submitWork = asyncHandler(async (req, res) => {
       },
       $inc: { submissionsCount: 1 },
     },
-    { new: true }
+    { returnDocument: "after" }
   );
   if (!updated) throw new ApiError(409, "This contract changed. Refresh and try again.");
 
@@ -146,7 +146,7 @@ export const approveWork = asyncHandler(async (req, res) => {
   const done = await Contract.findOneAndUpdate(
     { _id: contract._id, client: req.user._id, status: "submitted" },
     { status: "completed", isOpen: false, completedAt: new Date() },
-    { new: true }
+    { returnDocument: "after" }
   );
 
   if (!done) {
@@ -180,7 +180,7 @@ export const requestRevision = asyncHandler(async (req, res) => {
 
   const updated = await Contract.findOneAndUpdate(
     { _id: contract._id, client: req.user._id, status: "submitted" },
-    { status: "active", isOpen: true }, { new: true }
+    { status: "active", isOpen: true }, { returnDocument: "after" }
   );
   if (!updated) {
     throw contract.status === "active"
@@ -212,7 +212,7 @@ export const cancelContract = asyncHandler(async (req, res) => {
       status: "cancelled", isOpen: false,
       cancelledBy: req.user._id, cancelReason: req.body.reason, cancelledAt: new Date(),
     },
-    { new: true }
+    { returnDocument: "after" }
   );
   if (!cancelled) {
     throw contract.status === "submitted"

@@ -32,7 +32,7 @@ export const updateMyProfile = asyncHandler(async (req, res) => {
   const profile = await Model.findOneAndUpdate(
     { user: req.user._id },
     { $set: data, $setOnInsert: { user: req.user._id } },
-    { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true }
+    { returnDocument: "after", upsert: true, runValidators: true, setDefaultsOnInsert: true }
   );
   res.json({ success: true, message: "Profile updated", data: { user: req.user, profile } });
 });
